@@ -10,7 +10,7 @@ const app = express();
 const prisma = new PrismaClient();
 
 app.use(cors({
-  origin: "https://feeflow-frontend.vercel.app",
+  origin: "https://schoolfeeflow.vercel.app",
   credentials: true
 }));
 app.use(express.json());
