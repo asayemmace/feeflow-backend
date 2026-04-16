@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -13,17 +14,44 @@ model User {
   email      String    @unique
   password   String
   schoolName String?
-  students   Student[]
   createdAt  DateTime  @default(now())
+  students   Student[]
+  payments   Payment[]
+  terms      Term[]
 }
 
 model Student {
-  id         String   @id @default(uuid())
-  name       String
-  admNo      String   @unique
-  className  String
-  feeBalance Float    @default(0)
-  userId     String
-  user       User     @relation(fields: [userId], references: [id])
-  createdAt  DateTime @default(now())
+  id          String    @id @default(uuid())
+  name        String
+  adm         String    @unique
+  cls         String
+  fee         Float     @default(0)
+  paid        Float     @default(0)
+  daysOverdue Int       @default(0)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  createdAt   DateTime  @default(now())
+  payments    Payment[]
+}
+
+model Payment {
+  id        String   @id @default(uuid())
+  amount    Float
+  txnRef    String?
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Term {
+  id        String   @id @default(uuid())
+  name      String
+  startDate DateTime
+  endDate   DateTime
+  status    String   @default("active")
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
 }
